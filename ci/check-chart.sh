@@ -10,7 +10,7 @@ set -eu
 
 KUBECONFORM_VERSION=v0.8.0
 KUBECONFORM_SHA256=9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
-CHART=deploy/helm/testpassword
+CHART=deploy/helm/ashtrace
 
 cd "$(dirname "$0")/.."
 

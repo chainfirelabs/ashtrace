@@ -85,14 +85,14 @@ CACHE_SIZE = int(os.environ.get("PWNED_CACHE_SIZE", "512"))
 if not 0 <= CACHE_SIZE <= 4096:
     raise RuntimeError("PWNED_CACHE_SIZE must be between 0 and 4096")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-__version__ = "1.3.2"
-# Shown bottom left of the web UI as "TestPassword v<version>".
+__version__ = "1.4.0"
+# Shown bottom left of the web UI as "AshTrace v<version>".
 INDEX_HTML = (STATIC_DIR / "index.html").read_text(encoding="utf-8").replace("__APP_VERSION__", __version__)
 
 HEX_RE = re.compile(r"^[0-9A-Fa-f]+$")
 PREFIX_RE = re.compile(r"^[0-9A-Fa-f]{5}$")
 
-# --- S3 access logging: visible via `docker logs -f testpassword-api-1` ---
+# --- S3 access logging: visible via `docker logs -f ashtrace-api-1` ---
 _s3_log = logging.getLogger("pwned.s3")
 if not _s3_log.handlers:
     _h = logging.StreamHandler(sys.stderr)
@@ -102,7 +102,7 @@ _s3_log.setLevel(logging.INFO)
 _s3_log.propagate = False
 
 app = FastAPI(
-    title="Pwned Password Lookup",
+    title="AshTrace",
     version=__version__,
     description="Offline lookup of SHA1 / NTLM hashes against the HIBP pwned-password dataset.",
 )
@@ -463,6 +463,7 @@ def index() -> HTMLResponse:
 def api_info() -> dict:
     return {
         "service": "pwned-password-lookup",
+        "name": "AshTrace",
         "version": __version__,
         "source": BACKEND.source,
         "data_dir": BACKEND.describe(),

@@ -1,5 +1,5 @@
-{{- $full := include "testpassword.fullname" . -}}
-TestPassword {{ .Chart.AppVersion }} is installed as "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+{{- $full := include "ashtrace.fullname" . -}}
+AshTrace {{ .Chart.AppVersion }} is installed as "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
 
 Web UI and API:
 {{- if .Values.ingress.enabled }}
@@ -15,7 +15,7 @@ Data backend: {{ .Values.backend }}
 {{- if eq .Values.backend "dir" }}
 {{- if eq .Values.dir.type "nfs" }} (NFS {{ .Values.dir.nfs.server }}:{{ .Values.dir.nfs.path }}, {{ .Values.dir.nfs.mode }})
 {{- else if eq .Values.dir.type "existingClaim" }} (PVC {{ .Values.dir.existingClaim }})
-{{- else }} (PVC {{ include "testpassword.dataClaimName" . }}{{ with .Values.dir.pvc.storageClass }}, StorageClass {{ . }}{{ end }})
+{{- else }} (PVC {{ include "ashtrace.dataClaimName" . }}{{ with .Values.dir.pvc.storageClass }}, StorageClass {{ . }}{{ end }})
 {{- end }}
 {{- else }} (s3 bucket {{ .Values.s3.bucket }} at {{ .Values.s3.endpoint }})
 {{- end }}
@@ -44,7 +44,7 @@ a miss means "not found yet", not "not breached".
 Note: every refresh publishes a new ~137 GiB generation to the bucket and
 never deletes old ones; add a lifecycle rule for the generations/ prefix.
 {{- end }}
-{{- $rwo := and (include "testpassword.ownsDataClaim" .) (not (has "ReadWriteMany" .Values.dir.pvc.accessModes)) }}
+{{- $rwo := and (include "ashtrace.ownsDataClaim" .) (not (has "ReadWriteMany" .Values.dir.pvc.accessModes)) }}
 {{- if $rwo }}
 
 WARNING: dir.pvc.accessModes does not include ReadWriteMany.

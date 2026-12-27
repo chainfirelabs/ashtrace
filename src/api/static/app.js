@@ -1,4 +1,4 @@
-// TestPassword web client.
+// AshTrace web client.
 //
 // Mirrors the Go CLI's three modes:
 //   plaintext -> POST /check {"password", "formats": [available]}  (server hashes them)

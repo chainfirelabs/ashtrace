@@ -1,18 +1,18 @@
 # Password lookup CLI
 
-Build with `go build -o testpassword .` in this directory.
+Build with `go build -o ashtrace .` in this directory.
 
 For manual checks, use a hidden terminal prompt:
 
 ```sh
-./testpassword --prompt
+./ashtrace --prompt
 ```
 
-For automation, inject `TESTPASSWORD_PASSWORD` through your runner's secret
+For automation, inject `ASHTRACE_PASSWORD` through your runner's secret
 configuration, then run:
 
 ```sh
-./testpassword
+./ashtrace
 ```
 
 The variable is used only when no explicit input (`--prompt`, `--sha1`, `--ntlm`,
@@ -56,7 +56,7 @@ three codes and treat `2` as an unsuccessful check, not a negative result.
 
 Certificate and hostname verification are enabled by default. To skip them for
 an end-user-hosted API, use `--insecure` or export
-`TESTPASSWORD_TLS_INSECURE=true`. HTTPS traffic remains encrypted, but the CLI
+`ASHTRACE_TLS_INSECURE=true`. HTTPS traffic remains encrypted, but the CLI
 cannot authenticate the server, so an intermediary could impersonate it.
 
 From the project root, load the supplied `.env` and run:
@@ -65,14 +65,14 @@ From the project root, load the supplied `.env` and run:
 set -a
 . ./.env
 set +a
-./src/client/testpassword --api https://localhost --prompt
+./src/client/ashtrace --api https://localhost --prompt
 ```
 
 The CLI reads environment variables; it does not automatically load `.env`.
 Docker Compose reading `.env` does not export it into your shell. Alternatively:
 
 ```sh
-./src/client/testpassword --api https://your-host --insecure --prompt
+./src/client/ashtrace --api https://your-host --insecure --prompt
 ```
 
 An explicit `--insecure=false` overrides the environment and restores

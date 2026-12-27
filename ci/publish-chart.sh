@@ -4,14 +4,14 @@
 #
 #   GitHub Actions: pushes to the OCI registry
 #                   oci://ghcr.io/<owner>/<repo>/charts (lowercased), so
-#                   `helm install oci://ghcr.io/<owner>/<repo>/charts/testpassword`.
+#                   `helm install oci://ghcr.io/<owner>/<repo>/charts/ashtrace`.
 #   GitLab CI:      uploads to this project's Package Registry, Helm channel
 #                   "stable" ($PWNED_HELM_CHANNEL).
 #
 # PWNED_CHART_REPO overrides the OCI repository (oci://host/path) in either CI.
 set -eu
 
-CHART=deploy/helm/testpassword
+CHART=deploy/helm/ashtrace
 cd "$(dirname "$0")/.."
 
 version=$(helm show chart "$CHART" | sed -n 's/^version: *//p')
@@ -22,13 +22,13 @@ publish_oci() {
     repo="$1"; user="$2"; password="$3"
     host=$(printf '%s' "${repo#oci://}" | cut -d/ -f1)
     printf '%s' "$password" | helm registry login "$host" --username "$user" --password-stdin
-    if helm show chart "${repo}/testpassword" --version "$version" >/dev/null 2>&1; then
-        echo "testpassword chart ${version} is already in ${repo}; bump Chart.yaml version to publish changes"
+    if helm show chart "${repo}/ashtrace" --version "$version" >/dev/null 2>&1; then
+        echo "ashtrace chart ${version} is already in ${repo}; bump Chart.yaml version to publish changes"
         return 0
     fi
     helm package "$CHART" --destination "$dist"
-    helm push "${dist}/testpassword-${version}.tgz" "$repo"
-    echo "Published testpassword chart ${version} to ${repo}/testpassword"
+    helm push "${dist}/ashtrace-${version}.tgz" "$repo"
+    echo "Published ashtrace chart ${version} to ${repo}/ashtrace"
 }
 
 if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
@@ -52,13 +52,13 @@ repo="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/helm/${CHANNEL}"
 # An empty registry may answer 404 for the index: treat that as "not published".
 index=$(curl -fsS --user "gitlab-ci-token:${CI_JOB_TOKEN}" "${repo}/index.yaml" 2>/dev/null || true)
 if printf '%s\n' "$index" | grep -Eq "^[[:space:]]+version: \"?${version}\"?[[:space:]]*$"; then
-    echo "testpassword chart ${version} is already in the ${CHANNEL} channel; bump Chart.yaml version to publish changes"
+    echo "ashtrace chart ${version} is already in the ${CHANNEL} channel; bump Chart.yaml version to publish changes"
     exit 0
 fi
 
 helm package "$CHART" --destination "$dist"
 curl -fsS --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
-    --form "chart=@${dist}/testpassword-${version}.tgz" \
+    --form "chart=@${dist}/ashtrace-${version}.tgz" \
     "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/helm/api/${CHANNEL}/charts"
 echo
-echo "Published testpassword chart ${version} to ${repo}"
+echo "Published ashtrace chart ${version} to ${repo}"

@@ -4,9 +4,9 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "testpassword.fullname" . }}-staging
+  name: {{ include "ashtrace.fullname" . }}-staging
   labels:
-    {{- include "testpassword.componentLabels" (dict "root" . "component" "ingest") | nindent 4 }}
+    {{- include "ashtrace.componentLabels" (dict "root" . "component" "ingest") | nindent 4 }}
   {{- if $pvc.keep }}
   annotations:
     helm.sh/resource-policy: keep

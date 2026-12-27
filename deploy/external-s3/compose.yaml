@@ -4,7 +4,7 @@
 #   cp .env.example .env              # set the bucket, endpoint and keys
 #   docker compose up -d
 #   docker compose run -d ingest      # download both formats, then publish both
-name: testpassword-external-s3
+name: ashtrace-external-s3
 
 x-s3: &s3
   PWNED_SOURCE: s3
@@ -17,7 +17,7 @@ x-s3: &s3
 services:
   download-sha1: &download
     profiles: [download]
-    image: ${PWNED_REGISTRY:-ghcr.io}/${PWNED_IMAGE_NAMESPACE:-chainfirelabs/testpassword}/pwned-downloader:${PWNED_IMAGE_TAG:-latest}
+    image: ${PWNED_REGISTRY:-ghcr.io}/${PWNED_IMAGE_NAMESPACE:-chainfirelabs/ashtrace}/pwned-downloader:${PWNED_IMAGE_TAG:-latest}
     command: [sha1]
     user: "${PWNED_UID:-1000}:${PWNED_GID:-1000}"
     volumes:
@@ -31,7 +31,7 @@ services:
 
   upload-sha1: &upload
     profiles: [upload]
-    image: ${PWNED_REGISTRY:-ghcr.io}/${PWNED_IMAGE_NAMESPACE:-chainfirelabs/testpassword}/pwned-api-s3:${PWNED_IMAGE_TAG:-latest}
+    image: ${PWNED_REGISTRY:-ghcr.io}/${PWNED_IMAGE_NAMESPACE:-chainfirelabs/ashtrace}/pwned-api-s3:${PWNED_IMAGE_TAG:-latest}
     command: [/app/common/manage.py, upload, sha1]
     environment: *s3
     user: "${PWNED_UID:-1000}:${PWNED_GID:-1000}"
@@ -47,7 +47,7 @@ services:
 
   ingest:
     profiles: [ingest]
-    image: ${PWNED_REGISTRY:-ghcr.io}/${PWNED_IMAGE_NAMESPACE:-chainfirelabs/testpassword}/pwned-downloader:${PWNED_IMAGE_TAG:-latest}
+    image: ${PWNED_REGISTRY:-ghcr.io}/${PWNED_IMAGE_NAMESPACE:-chainfirelabs/ashtrace}/pwned-downloader:${PWNED_IMAGE_TAG:-latest}
     entrypoint: [/usr/bin/python3, /app/common/manage.py, ingest]
     environment: *s3
     user: "${PWNED_UID:-1000}:${PWNED_GID:-1000}"
@@ -57,7 +57,7 @@ services:
     security_opt: [no-new-privileges:true]
 
   api:
-    image: ${PWNED_REGISTRY:-ghcr.io}/${PWNED_IMAGE_NAMESPACE:-chainfirelabs/testpassword}/pwned-api-s3:${PWNED_IMAGE_TAG:-latest}
+    image: ${PWNED_REGISTRY:-ghcr.io}/${PWNED_IMAGE_NAMESPACE:-chainfirelabs/ashtrace}/pwned-api-s3:${PWNED_IMAGE_TAG:-latest}
     environment:
       <<: *s3
       PWNED_API_HOST: 0.0.0.0

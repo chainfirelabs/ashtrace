@@ -1,5 +1,5 @@
 # Checks the Helm chart (ci/check-chart.sh), builds and pushes the
-# TestPassword images to ghcr.io/<owner>/<repo>/ (ci/build.sh), and publishes
+# AshTrace images to ghcr.io/<owner>/<repo>/ (ci/build.sh), and publishes
 # the chart to oci://ghcr.io/<owner>/<repo>/charts (ci/publish-chart.sh).
 #
 # Pushes to the default branch publish images tagged with the branch name,

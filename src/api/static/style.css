@@ -1,4 +1,4 @@
-/* Theme shared with ChainFire Labs' TestBench, RepoSync and OCIProxy:
+/* Theme shared with ChainFire Labs' TestBench, RepoKiln and OCIProxy:
    charcoal surfaces, one orange gradient accent (#c74d23 -> #f6931d),
    and TestBench's centred sign-in card. */
 :root {
@@ -59,7 +59,7 @@ h1 { letter-spacing: -.015em; }
 }
 
 .card-logo {
-  width: 84px; height: 84px; border-radius: 20px; margin-bottom: 16px;
+  width: 120px; height: 120px; background: var(--bg); border-radius: 24px; margin-bottom: 20px;
   box-shadow: 0 0 0 1px var(--border), 0 10px 34px -8px #f6931d59;
 }
 

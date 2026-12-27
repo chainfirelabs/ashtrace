@@ -2,12 +2,12 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: {{ include "testpassword.fullname" . }}-api
+  name: {{ include "ashtrace.fullname" . }}-api
   labels:
-    {{- include "testpassword.componentLabels" (dict "root" . "component" "api") | nindent 4 }}
+    {{- include "ashtrace.componentLabels" (dict "root" . "component" "api") | nindent 4 }}
 spec:
   minAvailable: {{ .Values.api.podDisruptionBudget.minAvailable }}
   selector:
     matchLabels:
-      {{- include "testpassword.componentSelector" (dict "root" . "component" "api") | nindent 6 }}
+      {{- include "ashtrace.componentSelector" (dict "root" . "component" "api") | nindent 6 }}
 {{- end }}

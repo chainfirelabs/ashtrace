@@ -1,7 +1,7 @@
-# TestPassword
+# AshTrace
 
 <p align="center">
-  <img src="testpassword-screenshot.png" alt="TestPassword web UI checking a password against SHA1 and NTLM breach data" width="440">
+  <img src="ashtrace-screenshot.png" alt="AshTrace password exposure lookup web UI" width="440">
 </p>
 
 Check passwords against the Have I Been Pwned breach data, fully offline, from a
@@ -24,7 +24,7 @@ already run:
 | --- | --- |
 | [`deploy/standalone`](deploy/standalone/) | Docker Compose, data on the host's disk. The simplest option. |
 | [`deploy/external-s3`](deploy/external-s3/) | Docker Compose, data in an S3 bucket you provide (AWS or compatible). |
-| [`deploy/helm/testpassword`](deploy/helm/testpassword/) | Kubernetes: a Helm chart, data on a PVC or NFS (default) or in an S3 bucket you provide. |
+| [`deploy/helm/ashtrace`](deploy/helm/ashtrace/) | Kubernetes: a Helm chart, data on a PVC or NFS (default) or in an S3 bucket you provide. |
 
 ## 2. Start it
 
@@ -41,15 +41,15 @@ Lookups work while the data loads, but "not found" is only conclusive once it
 finishes. Until a format's data exists, the web UI, API and CLI do not offer it.
 
 On Kubernetes, install the chart from GitHub Container Registry instead; see the
-[chart README](deploy/helm/testpassword/README.md) for storage, NFS, S3 and proxy
+[chart README](deploy/helm/ashtrace/README.md) for storage, NFS, S3 and proxy
 options:
 
 ```sh
-helm install testpassword oci://ghcr.io/chainfirelabs/testpassword/charts/testpassword \
-  --version 1.3.2 -n testpassword --create-namespace -f my-values.yaml
+helm install ashtrace oci://ghcr.io/chainfirelabs/ashtrace/charts/ashtrace \
+  --version 1.4.0 -n ashtrace --create-namespace -f my-values.yaml
 ```
 
-Images are published to `ghcr.io/chainfirelabs/testpassword/` as `pwned-api`,
+Images are published to `ghcr.io/chainfirelabs/ashtrace/` as `pwned-api`,
 `pwned-api-s3` and `pwned-downloader`, tagged `vX.Y.Z`, `X.Y.Z` and `latest`.
 Pin a release tag in production.
 
@@ -71,8 +71,8 @@ the same k-anonymity range queries as the public Have I Been Pwned API:
 
 ```sh
 # First 5 hex characters of the SHA1 hash; lines are SUFFIX:COUNT.
-curl https://testpassword.example.com/range/5BAA6
-curl https://testpassword.example.com/range/8846F?mode=ntlm   # NTLM, if loaded
+curl https://ashtrace.example.com/range/5BAA6
+curl https://ashtrace.example.com/range/8846F?mode=ntlm   # NTLM, if loaded
 ```
 
 `Add-Padding: true` pads the answer with fake zero-count entries, as HIBP does.
@@ -96,13 +96,13 @@ if not password:
 digest = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
 try:
     resp = requests.get(
-        f"https://testpassword.example.com/range/{digest[:5]}",
+        f"https://ashtrace.example.com/range/{digest[:5]}",
         headers={"Add-Padding": "true"},
         timeout=5,
     )
     resp.raise_for_status()
 except Exception as exc:
-    ak_logger.warning("TestPassword lookup failed", error=str(exc))
+    ak_logger.warning("AshTrace lookup failed", error=str(exc))
     ak_message("Password could not be checked right now; try again later.")
     return False  # fail closed; return True to fail open
 for line in resp.text.splitlines():
@@ -118,6 +118,11 @@ your server.
 
 ## Upgrading from 1.0
 
+- 1.4.0 renames the images, the Helm chart and the Compose projects from
+  `testpassword` to `ashtrace`. Volumes and claims get new names too, so migrate
+  existing data or set the chart's `nameOverride`/`fullnameOverride`.
+- The CLI now reads only `ASHTRACE_PASSWORD` and `ASHTRACE_TLS_INSECURE`; the
+  `TESTPASSWORD_` variables are gone.
 - New: a Helm chart for Kubernetes, the HIBP-compatible `GET /range` endpoint,
   and an optional HTTP(S) proxy for the chart's ingest job (`ingest.proxy`).
 - The chart downloads SHA1 only by default; set `ingest.formats: [sha1, ntlm]`
@@ -131,8 +136,8 @@ your server.
   `external-s3` (your bucket). `standalone-s3` (bundled SeaweedFS) and
   `split` are gone. To serve from a second host, run `external-s3` there with
   read-only keys and skip the ingest step.
-- The Helm chart is versioned with the app: chart `1.3.2` deploys TestPassword
-  1.3.2. Earlier chart versions (0.5.x) shipped with 1.3.0. The chart's default
+- The Helm chart is versioned with the app: chart `1.4.0` deploys AshTrace
+  1.4.0. Earlier chart versions (0.5.x) shipped with 1.3.0. The chart's default
   ingest time limit is now 48h.
 - A first download that was stopped part-way no longer makes every later run
   fail with "Output directory ... already exists and is not empty": the next
@@ -147,9 +152,9 @@ your server.
 
 ## Licence
 
-TestPassword is [MIT licensed](LICENSE). The `pwned-downloader` image bundles the
+AshTrace is [MIT licensed](LICENSE). The `pwned-downloader` image bundles the
 BSD-3-Clause [Pwned Passwords downloader](https://github.com/HaveIBeenPwned/PwnedPasswordsDownloader);
 its notice ships in the image and is reproduced in
 [`src/database/THIRD-PARTY-NOTICES`](src/database/THIRD-PARTY-NOTICES). The breach data is
 downloaded from Have I Been Pwned at runtime and is not redistributed by this project.
-TestPassword is not affiliated with or endorsed by Have I Been Pwned.
+AshTrace is not affiliated with or endorsed by Have I Been Pwned.

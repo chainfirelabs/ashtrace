@@ -3,9 +3,9 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: {{ include "testpassword.nfsPvName" . }}
+  name: {{ include "ashtrace.nfsPvName" . }}
   labels:
-    {{- include "testpassword.componentLabels" (dict "root" . "component" "data") | nindent 4 }}
+    {{- include "ashtrace.componentLabels" (dict "root" . "component" "data") | nindent 4 }}
   {{- if .Values.dir.pvc.keep }}
   annotations:
     helm.sh/resource-policy: keep
@@ -21,7 +21,7 @@ spec:
   storageClassName: ""
   claimRef:
     namespace: {{ .Release.Namespace }}
-    name: {{ include "testpassword.dataClaimName" . }}
+    name: {{ include "ashtrace.dataClaimName" . }}
   {{- with .Values.dir.nfs.mountOptions }}
   mountOptions:
     {{- toYaml . | nindent 4 }}

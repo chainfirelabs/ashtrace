@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "testpassword.fullname" . }}-api
+  name: {{ include "ashtrace.fullname" . }}-api
   labels:
-    {{- include "testpassword.componentLabels" (dict "root" . "component" "api") | nindent 4 }}
+    {{- include "ashtrace.componentLabels" (dict "root" . "component" "api") | nindent 4 }}
 spec:
   replicas: {{ .Values.api.replicas }}
   revisionHistoryLimit: 3
   selector:
     matchLabels:
-      {{- include "testpassword.componentSelector" (dict "root" . "component" "api") | nindent 6 }}
+      {{- include "ashtrace.componentSelector" (dict "root" . "component" "api") | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "testpassword.componentLabels" (dict "root" . "component" "api") | nindent 8 }}
+        {{- include "ashtrace.componentLabels" (dict "root" . "component" "api") | nindent 8 }}
       {{- $annotations := deepCopy .Values.api.podAnnotations }}
       {{- if and (eq .Values.backend "s3") (not .Values.s3.existingSecret) }}
       {{- /* Restart the API when the chart-managed keys change. */}}
@@ -34,7 +34,7 @@ spec:
         {{- toYaml .Values.api.podSecurityContext | nindent 8 }}
       containers:
         - name: api
-          image: {{ include "testpassword.apiImage" . }}
+          image: {{ include "ashtrace.apiImage" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -52,7 +52,7 @@ spec:
             - name: PWNED_CACHE_SIZE
               value: {{ .Values.api.cacheSize | quote }}
             {{- if eq .Values.backend "s3" }}
-            {{- include "testpassword.s3Env" (dict "root" . "secret" (include "testpassword.s3SecretName" .)) | nindent 12 }}
+            {{- include "ashtrace.s3Env" (dict "root" . "secret" (include "ashtrace.s3SecretName" .)) | nindent 12 }}
             {{- end }}
           # /health does not depend on the data being complete, so pods are
           # ready while ingest runs; lookups report completeness themselves.
@@ -79,7 +79,7 @@ spec:
           {{- end }}
       {{- if eq .Values.backend "dir" }}
       volumes:
-        {{- include "testpassword.dataVolume" . | nindent 8 }}
+        {{- include "ashtrace.dataVolume" . | nindent 8 }}
       {{- end }}
       {{- with .Values.api.nodeSelector }}
       nodeSelector:

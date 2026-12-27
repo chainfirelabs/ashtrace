@@ -1,6 +1,6 @@
-# TestPassword Helm chart
+# AshTrace Helm chart
 
-Deploys the TestPassword web UI and API, plus the job that downloads the Have I
+Deploys the AshTrace web UI and API, plus the job that downloads the Have I
 Been Pwned data, on Kubernetes 1.23 or later.
 
 The API reads the breach data from one of two backends:
@@ -37,9 +37,9 @@ Each release publishes the chart as an OCI artifact next to its images. No
 `helm repo add` and no login are needed:
 
 ```sh
-helm install testpassword oci://ghcr.io/chainfirelabs/testpassword/charts/testpassword \
-  --version 1.3.2 -n testpassword --create-namespace -f my-values.yaml
-helm show values oci://ghcr.io/chainfirelabs/testpassword/charts/testpassword --version 1.3.2
+helm install ashtrace oci://ghcr.io/chainfirelabs/ashtrace/charts/ashtrace \
+  --version 1.4.0 -n ashtrace --create-namespace -f my-values.yaml
+helm show values oci://ghcr.io/chainfirelabs/ashtrace/charts/ashtrace --version 1.4.0
 ```
 
 Flux can track it with an OCI `HelmRepository`:
@@ -48,12 +48,12 @@ Flux can track it with an OCI `HelmRepository`:
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata:
-  name: testpassword
+  name: ashtrace
   namespace: flux-system
 spec:
   type: oci
   interval: 1h
-  url: oci://ghcr.io/chainfirelabs/testpassword/charts
+  url: oci://ghcr.io/chainfirelabs/ashtrace/charts
 ```
 
 A chart version is published when a `vX.Y.Z` release tag is pushed; versions
@@ -63,8 +63,8 @@ publish a change.
 ### From a checkout
 
 ```sh
-helm install testpassword deploy/helm/testpassword -n testpassword --create-namespace \
-  --set ingress.hosts[0].host=testpassword.example.com \
+helm install ashtrace deploy/helm/ashtrace -n ashtrace --create-namespace \
+  --set ingress.hosts[0].host=ashtrace.example.com \
   --set ingress.hosts[0].paths[0].path=/
 ```
 
@@ -74,8 +74,8 @@ hours:
 
 ```sh
 job=ingest-$(date +%s)
-kubectl -n testpassword create job --from=cronjob/testpassword-ingest "$job"
-kubectl -n testpassword logs -f "job/$job"
+kubectl -n ashtrace create job --from=cronjob/ashtrace-ingest "$job"
+kubectl -n ashtrace logs -f "job/$job"
 ```
 
 Lookups work while ingest runs, but "not found" only counts once that format
@@ -103,7 +103,7 @@ dir:
   type: nfs
   nfs:
     server: nfs.example.lan
-    path: /export/testpassword
+    path: /export/ashtrace
     mode: pv
     mountOptions: [nfsvers=4.2, nconnect=8, noatime]
 ```
@@ -118,7 +118,7 @@ dir:
   type: nfs
   nfs:
     server: nfs.example.lan
-    path: /export/testpassword
+    path: /export/ashtrace
 ```
 
 ### A PVC made outside the chart
@@ -245,11 +245,11 @@ being in any group.
   **no effect**. Prepare the export yourself. For example, on the NFS server:
 
   ```sh
-  mkdir -p /export/testpassword
-  chown 1000:1000 /export/testpassword
-  chmod 0755 /export/testpassword
+  mkdir -p /export/ashtrace
+  chown 1000:1000 /export/ashtrace
+  chmod 0755 /export/ashtrace
   # /etc/exports
-  /export/testpassword  10.0.0.0/16(rw,sync,no_subtree_check,root_squash)
+  /export/ashtrace  10.0.0.0/16(rw,sync,no_subtree_check,root_squash)
   ```
 
   Nothing in the chart runs as root, so `root_squash` is fine. Exporting

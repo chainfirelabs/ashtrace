@@ -13,7 +13,7 @@ import uuid
 name = 'pwned-review-' + uuid.uuid4().hex[:12]
 image = 'chrislusf/seaweedfs:4.56'
 registry = os.environ.get('PWNED_REGISTRY', 'ghcr.io')
-namespace = os.environ.get('PWNED_IMAGE_NAMESPACE', 'chainfirelabs/testpassword')
+namespace = os.environ.get('PWNED_IMAGE_NAMESPACE', 'chainfirelabs/ashtrace')
 api_image = f"{registry}/{namespace}/pwned-api-s3:{os.environ.get('PWNED_IMAGE_TAG', 'latest')}"
 
 def docker(*args, **kwargs):

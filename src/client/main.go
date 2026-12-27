@@ -1,17 +1,17 @@
-// Command testpassword is a small CLI client for the pwned-password lookup API.
+// Command ashtrace is a small CLI client for the pwned-password lookup API.
 //
 // It performs exactly one lookup per invocation:
 //
-//	testpassword --sha1 <40-hex>              look up a SHA1 hash directly
-//	testpassword --ntlm <32-hex>              look up an NTLM hash directly
-//	testpassword --prompt                    read a password without terminal echo
-//	testpassword                             read TESTPASSWORD_PASSWORD
+//	ashtrace --sha1 <40-hex>              look up a SHA1 hash directly
+//	ashtrace --ntlm <32-hex>              look up an NTLM hash directly
+//	ashtrace --prompt                    read a password without terminal echo
+//	ashtrace                             read ASHTRACE_PASSWORD
 //
 // Password inputs are hashed server-side to the selected formats. By default
 // (--formats available) the server checks every format it has data for; name
 // formats explicitly with --formats sha1, ntlm or both, which fails if the
 // server lacks that data.
-// Explicit inputs override TESTPASSWORD_PASSWORD. The legacy --password flag
+// Explicit inputs override ASHTRACE_PASSWORD. The legacy --password flag
 // remains available, but exposes plaintext in process arguments.
 //
 // Exit codes: 0 = all requested checks complete with no match, 1 = a confirmed
@@ -38,8 +38,8 @@ import (
 	"golang.org/x/term"
 )
 
-const passwordEnv = "TESTPASSWORD_PASSWORD"
-const insecureEnv = "TESTPASSWORD_TLS_INSECURE"
+const passwordEnv = "ASHTRACE_PASSWORD"
+const insecureEnv = "ASHTRACE_TLS_INSECURE"
 
 type lookupResult struct {
 	Format       string `json:"format"`
@@ -69,11 +69,11 @@ func main() {
 	var (
 		sha1Flag     = flag.String("sha1", "", "SHA1 hash (40 hex) to look up directly")
 		ntlmFlag     = flag.String("ntlm", "", "NTLM hash (32 hex) to look up directly")
-		passwordFlag = flag.String("password", "", "legacy plaintext input (exposed in process arguments); prefer --prompt or TESTPASSWORD_PASSWORD")
+		passwordFlag = flag.String("password", "", "legacy plaintext input (exposed in process arguments); prefer --prompt or ASHTRACE_PASSWORD")
 		promptFlag   = flag.Bool("prompt", false, "read a password from the terminal without echo")
 		formatsFlag  = flag.String("formats", "available", "password hash formats: available (whatever the server has), sha1, ntlm, or both (comma-separated)")
 		apiFlag      = flag.String("api", "http://127.0.0.1:8000", "API base URL")
-		insecureFlag = flag.Bool("insecure", false, "skip HTTPS certificate and hostname verification (or set TESTPASSWORD_TLS_INSECURE=true)")
+		insecureFlag = flag.Bool("insecure", false, "skip HTTPS certificate and hostname verification (or set ASHTRACE_TLS_INSECURE=true)")
 		timeoutFlag  = flag.Duration("timeout", 10*time.Second, "HTTP request timeout")
 	)
 	flag.Parse()
@@ -112,7 +112,8 @@ func main() {
 
 	insecure := *insecureFlag
 	if !provided["insecure"] {
-		if value := os.Getenv(insecureEnv); value != "" {
+		value := os.Getenv(insecureEnv)
+		if value != "" {
 			var err error
 			insecure, err = strconv.ParseBool(value)
 			if err != nil {

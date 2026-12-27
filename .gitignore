@@ -5,4 +5,4 @@ deploy/**/proxy/certs/*
 !deploy/**/proxy/certs/.gitkeep
 s3-ca.pem
 __pycache__/
-src/client/testpassword
+src/client/ashtrace

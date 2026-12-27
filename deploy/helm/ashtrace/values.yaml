@@ -1,4 +1,4 @@
-# TestPassword Helm chart. See README.md for install recipes per backend.
+# AshTrace Helm chart. See README.md for install recipes per backend.
 
 nameOverride: ""
 fullnameOverride: ""
@@ -7,7 +7,7 @@ fullnameOverride: ""
 # pwned-api-s3 or pwned-downloader.
 image:
   registry: ghcr.io
-  namespace: chainfirelabs/testpassword
+  namespace: chainfirelabs/ashtrace
   tag: ""                    # default: "v" + .Chart.AppVersion (the git tag CI builds)
   pullPolicy: IfNotPresent
   pullSecrets: []            # [{name: my-registry-secret}]
@@ -35,7 +35,7 @@ dir:
     keep: true               # helm.sh/resource-policy: keep (uninstall leaves the data)
   nfs:                       # type=nfs
     server: ""               # required, e.g. nfs.example.lan
-    path: ""                 # required, e.g. /export/testpassword
+    path: ""                 # required, e.g. /export/ashtrace
     # inline: an nfs volume in each pod; needs nothing else, takes no mount options.
     # pv:     a static PV + PVC made by the chart; takes mountOptions, but Helm
     #         needs permission to create (cluster-scoped) PersistentVolumes.
@@ -94,15 +94,15 @@ ingress:
   className: ""
   annotations: {}            # e.g. cert-manager.io/cluster-issuer: letsencrypt
   hosts:
-    - host: testpassword.example.com
+    - host: ashtrace.example.com
       paths:
         - path: /
           pathType: Prefix
-  tls: []                    # [{secretName: testpassword-tls, hosts: [testpassword.example.com]}]
+  tls: []                    # [{secretName: ashtrace-tls, hosts: [ashtrace.example.com]}]
 
 # Downloads the HIBP data, validates it and (backend=s3) publishes it. Runs as
 # a CronJob; start a run any time with:
-#   kubectl create job --from=cronjob/<release>-testpassword-ingest ingest-$(date +%s)
+#   kubectl create job --from=cronjob/<release>-ashtrace-ingest ingest-$(date +%s)
 ingest:
   schedule: ""               # cron string; "" = CronJob rendered suspended (manual runs only)
   timeZone: ""               # e.g. Europe/London; "" = the controller's time zone

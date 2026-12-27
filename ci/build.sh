@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build and optionally push the TestPassword images.
+# Build and optionally push the AshTrace images.
 #
 # One script for both CI systems and for local use. It detects GitHub Actions,
 # GitLab CI or a local shell and derives the registry, namespace, tags and
@@ -147,7 +147,7 @@ else
     # Mirror the defaults compose uses so a local build produces the same names.
     if [ -f .env ]; then set -a; . ./.env; set +a; fi
     REGISTRY="${PWNED_REGISTRY:-ghcr.io}"
-    NAMESPACE="${PWNED_IMAGE_NAMESPACE:-chainfirelabs/testpassword}"
+    NAMESPACE="${PWNED_IMAGE_NAMESPACE:-chainfirelabs/ashtrace}"
     # Space-separated: PWNED_IMAGE_TAG="v1.0.0 1.0.0 latest" pushes each tag.
     for _t in ${PWNED_IMAGE_TAG:-latest}; do add_tag "$_t"; done
 fi

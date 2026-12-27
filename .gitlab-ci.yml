@@ -1,4 +1,4 @@
-# Builds and pushes the TestPassword images via ci/build.sh, which owns all of
+# Builds and pushes the AshTrace images via ci/build.sh, which owns all of
 # the builder logic for both CI systems.
 #
 # On a restricted runner, mirror the base images: put a buildkitd.toml in the

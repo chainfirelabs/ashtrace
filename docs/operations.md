@@ -1,4 +1,4 @@
-# Operating TestPassword
+# Operating AshTrace
 
 Reference for the data jobs, S3 storage and the API's limits. To start a
 deployment, see the [README](../README.md).
@@ -102,7 +102,7 @@ Failed uploads can leave unreferenced generations behind.
 
 ## Kubernetes (Helm)
 
-The [Helm chart](../deploy/helm/testpassword/README.md) runs the same images and
+The [Helm chart](../deploy/helm/ashtrace/README.md) runs the same images and
 jobs. `ingest` is a CronJob, suspended unless `ingest.schedule` is set:
 
 | Compose | Kubernetes |
@@ -143,7 +143,7 @@ from the available breach dataset — not that it is a strong password.
 ## CLI certificate verification override
 
 For self-signed API certificates the CLI supports `--insecure` or the exported
-`TESTPASSWORD_TLS_INSECURE=true`. The supplied local `.env` enables this; source
+`ASHTRACE_TLS_INSECURE=true`. The supplied local `.env` enables this; source
 it into your shell before running the CLI. `.env.example` keeps verification on.
 See the [CLI instructions](../src/client/README.md#self-signed-https-certificates).
 This disables certificate/hostname checks but keeps HTTPS encryption. Browser

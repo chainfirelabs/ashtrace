@@ -10,5 +10,5 @@ ingest:
 ingress:
   className: nginx
   tls:
-    - secretName: testpassword-tls
-      hosts: [testpassword.example.com]
+    - secretName: ashtrace-tls
+      hosts: [ashtrace.example.com]

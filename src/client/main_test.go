@@ -15,20 +15,20 @@ import (
 
 // Run the real main in a subprocess to exercise flag parsing and exit codes.
 func TestCLIHelper(t *testing.T) {
-	if os.Getenv("TESTPASSWORD_CLI_HELPER") != "1" {
+	if os.Getenv("ASHTRACE_CLI_HELPER") != "1" {
 		return
 	}
 	for i, arg := range os.Args {
 		if arg == "--" {
-			os.Args = append([]string{"testpassword"}, os.Args[i+1:]...)
+			os.Args = append([]string{"ashtrace"}, os.Args[i+1:]...)
 			break
 		}
 	}
-	flag.CommandLine = flag.NewFlagSet("testpassword", flag.ExitOnError)
+	flag.CommandLine = flag.NewFlagSet("ashtrace", flag.ExitOnError)
 	main()
 }
 
-func TestPasswordInputs(t *testing.T) {
+func TestAshTraceInputs(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
 		args         []string
@@ -75,11 +75,11 @@ func TestPasswordInputs(t *testing.T) {
 			args := []string{"-test.run=^TestCLIHelper$", "--", "--api", server.URL, "--formats", "sha1"}
 			cmd := exec.Command(os.Args[0], append(args, tc.args...)...)
 			for _, value := range os.Environ() {
-				if !strings.HasPrefix(value, passwordEnv+"=") && !strings.HasPrefix(value, "TESTPASSWORD_CLI_HELPER=") {
+				if !strings.HasPrefix(value, passwordEnv+"=") && !strings.HasPrefix(value, "ASHTRACE_CLI_HELPER=") {
 					cmd.Env = append(cmd.Env, value)
 				}
 			}
-			cmd.Env = append(cmd.Env, "TESTPASSWORD_CLI_HELPER=1")
+			cmd.Env = append(cmd.Env, "ASHTRACE_CLI_HELPER=1")
 			if tc.env != nil {
 				cmd.Env = append(cmd.Env, passwordEnv+"="+*tc.env)
 			}
@@ -128,11 +128,11 @@ func runResultCLI(t *testing.T, response string, args ...string) (int, string) {
 	commandArgs := []string{"-test.run=^TestCLIHelper$", "--", "--api", server.URL}
 	cmd := exec.Command(os.Args[0], append(commandArgs, args...)...)
 	for _, value := range os.Environ() {
-		if !strings.HasPrefix(value, passwordEnv+"=") && !strings.HasPrefix(value, "TESTPASSWORD_CLI_HELPER=") {
+		if !strings.HasPrefix(value, passwordEnv+"=") && !strings.HasPrefix(value, "ASHTRACE_CLI_HELPER=") {
 			cmd.Env = append(cmd.Env, value)
 		}
 	}
-	cmd.Env = append(cmd.Env, "TESTPASSWORD_CLI_HELPER=1", passwordEnv+"=review-secret")
+	cmd.Env = append(cmd.Env, "ASHTRACE_CLI_HELPER=1", passwordEnv+"=review-secret")
 	output, _ := cmd.CombinedOutput()
 	if cmd.ProcessState == nil {
 		t.Fatal("CLI did not start")
@@ -280,7 +280,7 @@ func TestAvailableFormatsSendsNoFormats(t *testing.T) {
 	}))
 	defer server.Close()
 	cmd := exec.Command(os.Args[0], "-test.run=^TestCLIHelper$", "--", "--api", server.URL)
-	cmd.Env = append(os.Environ(), "TESTPASSWORD_CLI_HELPER=1", passwordEnv+"=review-secret")
+	cmd.Env = append(os.Environ(), "ASHTRACE_CLI_HELPER=1", passwordEnv+"=review-secret")
 	if output, _ := cmd.CombinedOutput(); cmd.ProcessState.ExitCode() != 0 {
 		t.Fatalf("exit %d: %s", cmd.ProcessState.ExitCode(), output)
 	}
@@ -338,11 +338,11 @@ func TestSelfSignedTLS(t *testing.T) {
 			args := []string{"-test.run=^TestCLIHelper$", "--", "--api", server.URL, "--sha1", strings.Repeat("A", 40)}
 			cmd := exec.Command(os.Args[0], append(args, tc.args...)...)
 			for _, value := range os.Environ() {
-				if !strings.HasPrefix(value, insecureEnv+"=") && !strings.HasPrefix(value, "TESTPASSWORD_CLI_HELPER=") {
+				if !strings.HasPrefix(value, insecureEnv+"=") && !strings.HasPrefix(value, "ASHTRACE_CLI_HELPER=") {
 					cmd.Env = append(cmd.Env, value)
 				}
 			}
-			cmd.Env = append(cmd.Env, "TESTPASSWORD_CLI_HELPER=1", insecureEnv+"="+tc.env)
+			cmd.Env = append(cmd.Env, "ASHTRACE_CLI_HELPER=1", insecureEnv+"="+tc.env)
 			output, _ := cmd.CombinedOutput()
 			if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != tc.wantExit {
 				t.Fatalf("expected exit %d; output: %s", tc.wantExit, output)

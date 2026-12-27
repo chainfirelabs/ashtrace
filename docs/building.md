@@ -12,7 +12,7 @@ Compose only ever **pulls**; it never builds. Three images come from this repo �
 | Variable | Default |
 | --- | --- |
 | `PWNED_REGISTRY` | `ghcr.io` |
-| `PWNED_IMAGE_NAMESPACE` | `chainfirelabs/testpassword` |
+| `PWNED_IMAGE_NAMESPACE` | `chainfirelabs/ashtrace` |
 | `PWNED_IMAGE_TAG` | `latest` (space-separate several tags to push each) |
 
 Point these at any registry — GitLab, ECR, Harbor, a mirror — by setting them in
@@ -53,7 +53,7 @@ package to the repository.
 
 ## Publishing the Helm chart
 
-`ci/publish-chart.sh` packages `deploy/helm/testpassword` and publishes it,
+`ci/publish-chart.sh` packages `deploy/helm/ashtrace` and publishes it,
 skipping a chart version that is already there:
 
 - **GitHub Actions** pushes it to `oci://ghcr.io/<owner>/<repo>/charts`
@@ -70,7 +70,7 @@ commit, then push the tag `vX.Y.Z`.
 
 New GHCR packages may start out private. After the first release, set each
 package (`pwned-api`, `pwned-api-s3`, `pwned-downloader` and
-`charts/testpassword`) to public under the organisation's Packages settings.
+`charts/ashtrace`) to public under the organisation's Packages settings.
 
 ## Building behind a proxy
 
@@ -205,7 +205,7 @@ python3 -m unittest discover -s tests -v
 node tests/test_web.cjs
 (cd src/client && go test ./... && go vet ./...)
 
-# Helm chart: lint, render and check every profile in deploy/helm/testpassword/ci.
+# Helm chart: lint, render and check every profile in deploy/helm/ashtrace/ci.
 # Needs helm and PyYAML; fetches a pinned, checksum-verified kubeconform if missing.
 sh ci/check-chart.sh
 

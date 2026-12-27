@@ -9,7 +9,7 @@ name = 'pwned-http-' + uuid.uuid4().hex[:12]
 proxy_image = 'traefik:v3.8.0'
 # Same reference compose resolves; `ci/build.sh` builds it locally.
 registry = os.environ.get('PWNED_REGISTRY', 'ghcr.io')
-namespace = os.environ.get('PWNED_IMAGE_NAMESPACE', 'chainfirelabs/testpassword')
+namespace = os.environ.get('PWNED_IMAGE_NAMESPACE', 'chainfirelabs/ashtrace')
 api_image = f"{registry}/{namespace}/pwned-api:{os.environ.get('PWNED_IMAGE_TAG', 'latest')}"
 
 def docker(*args, **kwargs):
@@ -37,7 +37,7 @@ for password, expected in [('', 503), ('a'*1025, 422), ('a'*17000, 413)]:
     elif expected == 422:
         assert json.load(response) == {'detail':'Invalid request'}
 response = urllib.request.urlopen('https://proxy:8443/', context=context)
-assert b'TestPassword' in response.read()
+assert b'AshTrace' in response.read()
 assert response.headers['Cache-Control'] == 'no-store'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args): return None

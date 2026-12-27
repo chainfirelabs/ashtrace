@@ -3,7 +3,7 @@ dir:
   type: nfs
   nfs:
     server: nfs.example.lan
-    path: /export/testpassword
+    path: /export/ashtrace
     mode: inline
 ingest:
   proxy:

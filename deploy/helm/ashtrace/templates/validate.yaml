@@ -4,7 +4,7 @@ message instead of failing at runtime. Renders nothing. values.schema.json
 covers types and enums; this covers what depends on other values.
 */ -}}
 {{- $v := .Values -}}
-{{- $p := "testpassword:" -}}
+{{- $p := "ashtrace:" -}}
 
 {{- if eq $v.backend "dir" -}}
   {{- if eq $v.dir.type "nfs" -}}
@@ -12,7 +12,7 @@ covers types and enums; this covers what depends on other values.
       {{- fail (printf "%s dir.type=nfs needs dir.nfs.server and dir.nfs.path" $p) -}}
     {{- end -}}
     {{- if not (hasPrefix "/" $v.dir.nfs.path) -}}
-      {{- fail (printf "%s dir.nfs.path must be an absolute export path, e.g. /export/testpassword" $p) -}}
+      {{- fail (printf "%s dir.nfs.path must be an absolute export path, e.g. /export/ashtrace" $p) -}}
     {{- end -}}
     {{- if and (eq $v.dir.nfs.mode "inline") $v.dir.nfs.mountOptions -}}
       {{- fail (printf "%s dir.nfs.mountOptions cannot be used with dir.nfs.mode=inline: Kubernetes inline NFS volumes take no mount options. Use dir.nfs.mode=pv, or dir.type=pvc with an NFS StorageClass" $p) -}}

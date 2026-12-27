@@ -8,12 +8,12 @@ it) from deleting a run in progress; the TTL removes it once it has ended.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ include "testpassword.fullname" . }}-ingest-install-r{{ .Release.Revision }}
+  name: {{ include "ashtrace.fullname" . }}-ingest-install-r{{ .Release.Revision }}
   labels:
-    {{- include "testpassword.componentLabels" (dict "root" . "component" "ingest") | nindent 4 }}
+    {{- include "ashtrace.componentLabels" (dict "root" . "component" "ingest") | nindent 4 }}
   annotations:
     helm.sh/resource-policy: keep
 spec:
   ttlSecondsAfterFinished: {{ .Values.ingest.ttlSecondsAfterFinished }}
-  {{- include "testpassword.ingestJobSpec" . | nindent 2 }}
+  {{- include "ashtrace.ingestJobSpec" . | nindent 2 }}
 {{- end }}

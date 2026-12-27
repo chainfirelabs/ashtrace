@@ -11,12 +11,12 @@ except ImportError:  # PyYAML is only needed for the chart tests.
     yaml = None
 
 ROOT = Path(__file__).resolve().parents[1]
-CHART = ROOT / 'deploy/helm/testpassword'
+CHART = ROOT / 'deploy/helm/ashtrace'
 PROFILES = sorted((CHART / 'ci').glob('*.yaml'))
 HELM = shutil.which('helm')
 KUBECONFORM = shutil.which('kubeconform')
 RELEASE, NAMESPACE = 't', 'demo'
-FULL = f'{RELEASE}-testpassword'
+FULL = f'{RELEASE}-ashtrace'
 RWO_WARNING = 'dir.pvc.accessModes does not include ReadWriteMany'
 
 
@@ -113,7 +113,7 @@ class Chart(unittest.TestCase):
             self.assertEqual(volume(pod)['persistentVolumeClaim']['claimName'], f'{FULL}-data')
         self.assertFalse(mount(ingest['containers'][0]).get('readOnly', False))
         self.assertIs(m.one('CronJob')['spec']['suspend'], True)
-        self.assertEqual(m.one('Ingress')['spec']['rules'][0]['host'], 'testpassword.example.com')
+        self.assertEqual(m.one('Ingress')['spec']['rules'][0]['host'], 'ashtrace.example.com')
         self.assertEqual(m.kinds('PersistentVolume'), [])
         self.assertEqual(m.kinds('Secret'), [])
         self.assertEqual(m.kinds('Job'), [])
@@ -133,7 +133,7 @@ class Chart(unittest.TestCase):
     def test_nfs_inline_needs_no_pv_or_pvc(self):
         m = render('dir-nfs-inline')
         for pod in (m.api(), m.ingest()):
-            self.assertEqual(volume(pod)['nfs'], {'server': 'nfs.example.lan', 'path': '/export/testpassword'})
+            self.assertEqual(volume(pod)['nfs'], {'server': 'nfs.example.lan', 'path': '/export/ashtrace'})
         self.assertEqual(m.kinds('PersistentVolume') + m.kinds('PersistentVolumeClaim'), [])
         self.assertNotIn(RWO_WARNING, notes('dir-nfs-inline'))
 
@@ -159,7 +159,7 @@ class Chart(unittest.TestCase):
         m = render('dir-nfs-pv')
         pv_name = f'{RELEASE}-{NAMESPACE}-data'
         pv = m.one('PersistentVolume', pv_name)['spec']
-        self.assertEqual(pv['nfs'], {'server': 'nfs.example.lan', 'path': '/export/testpassword'})
+        self.assertEqual(pv['nfs'], {'server': 'nfs.example.lan', 'path': '/export/ashtrace'})
         self.assertEqual(pv['mountOptions'], ['nfsvers=4.2', 'nconnect=8', 'noatime'])
         self.assertEqual(pv['persistentVolumeReclaimPolicy'], 'Retain')
         self.assertEqual(pv['storageClassName'], '')
@@ -210,7 +210,7 @@ class Chart(unittest.TestCase):
         self.assertEqual(env(ingest['containers'][0])['PWNED_S3_SECRET_KEY']['secretKeyRef']['name'], f'{FULL}-s3')
         staging = m.one('PersistentVolumeClaim', f'{FULL}-staging')
         self.assertEqual(staging['spec']['accessModes'], ['ReadWriteOnce'])
-        self.assertEqual(m.one('Ingress')['spec']['tls'][0]['secretName'], 'testpassword-tls')
+        self.assertEqual(m.one('Ingress')['spec']['tls'][0]['secretName'], 'ashtrace-tls')
 
     def test_s3_existing_secrets_split_read_and_write(self):
         m = render('s3-existing-secret')

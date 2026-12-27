@@ -1,4 +1,4 @@
-Third-party notices for the TestPassword downloader image
+Third-party notices for the AshTrace downloader image
 =========================================================
 
 The pwned-downloader image bundles a compiled copy of the Have I Been Pwned
@@ -7,7 +7,7 @@ installed as the haveibeenpwned-downloader dotnet tool. Its licence requires tha
 binary redistributions reproduce the notice below; it is reproduced here and shipped
 inside the image at /usr/local/share/licenses/haveibeenpwned-downloader/LICENSE.
 
-TestPassword is not affiliated with or endorsed by Have I Been Pwned.
+AshTrace is not affiliated with or endorsed by Have I Been Pwned.
 
 The breach data itself is downloaded by the operator at runtime and is not
 redistributed by this project.
