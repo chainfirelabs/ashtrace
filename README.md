@@ -83,9 +83,10 @@ answers 404 here and 400 from `/check`.
 ### authentik
 
 authentik's built-in Have I Been Pwned policy only calls the public API. To use
-your own server instead, create an **Expression Policy** and bind it as a
-validation policy on the prompt stage where users set a password (change
-`password` if your prompt field has another name):
+your own server instead, create an **Expression Policy** and select it as a
+validation policy on each prompt stage where users set a password. Replace
+`ashtrace.example.com` with your server, and change `password` if your prompt's
+**Field Key** is different:
 
 ```python
 import hashlib
@@ -115,6 +116,97 @@ return True
 
 Only the first 5 characters of the hash leave authentik, and they only go to
 your server.
+
+The authentik server must be able to reach that URL and trust its certificate;
+with AshTrace's default self-signed certificate every lookup fails. Use the
+prompt stage, not the password stage, which only handles login. The names below
+are authentik's defaults; yours may differ.
+
+#### Change password
+
+1. In the admin interface, open **Flows and Stages > Stages** and edit
+   `default-password-change-prompt`.
+2. Under **Validation Policies**, move the AshTrace policy to **Selected
+   Policies**, keep the policies already there, and save.
+3. Test as a normal user: changing the password to `Password123!` should be
+   refused.
+
+#### Create recovery link
+
+Recovery links, whether created or emailed by an admin, run the brand's recovery
+flow, so the policy goes on that flow's prompt stage.
+
+1. Open **System > Brands**, edit your brand and note its **Recovery flow**. If
+   none is set, select one; without it authentik cannot create recovery links.
+2. Open that flow under **Flows and Stages > Flows** and find its prompt stage
+   under **Stage Bindings**. In authentik's example recovery flow it is
+   `Change your password`.
+3. Edit that stage and select the AshTrace policy under **Validation Policies**,
+   as above. If the flow reuses `default-password-change-prompt`, it is already
+   covered.
+4. Test: open a test user under **Directory > Users**, click **Create recovery
+   link**, and open the link in a private window. `Password123!` should be
+   refused.
+
+#### Set password (admin)
+
+**The policy cannot check this.** The **Set password** button on a user's page
+saves the password directly, without running a flow or any policy. Instead:
+
+- Prefer **Create recovery link**, so the user picks a password that is checked.
+- If you must set one yourself, look it up in the AshTrace web UI or CLI first,
+  and force the user to replace it at their next login, as below.
+
+#### Force a change after "Set password"
+
+This makes users replace an admin-set password when they next log in. The new
+password goes through the prompt stage from [Change password](#change-password),
+so AshTrace checks it.
+
+1. Under **Customization > Policies**, create an **Expression Policy** named
+   `force-change-after-admin-set`. It passes only while the user's latest
+   password change came from **Set password**, so there is nothing to reset:
+
+   ```python
+   from authentik.events.models import Event
+
+   user = request.context.get("pending_user")
+   if not user or not user.pk:
+       return False
+
+   last = (
+       Event.objects.filter(action="password_set", user__pk=user.pk)
+       .order_by("-created")
+       .first()
+   )
+   if not last:
+       return False
+
+   path = last.context.get("http_request", {}).get("path", "")
+   return path.endswith("/set_password/")
+   ```
+
+2. Under **Flows and Stages > Flows**, open `default-authentication-flow`. On
+   **Stage Bindings**, bind these existing stages, after the password and MFA
+   stages (20 and 30) and before the login stage (100):
+
+   | Order | Stage |
+   | --- | --- |
+   | 40 | `default-password-change-prompt` |
+   | 41 | `default-password-change-write` |
+
+3. Expand **each** new binding and bind `force-change-after-admin-set` to it.
+   Until both have it, everyone is asked for a new password at every login, so
+   keep an admin session open while you work.
+4. Edit both stage bindings: turn **Evaluate when stage is run** on and
+   **Evaluate when flow is planned** off.
+5. Test: use **Set password** on a test user and log in as them in a private
+   window. You should be asked for a new password, `Password123!` should be
+   refused, and the next login should not ask again.
+
+The policy reads authentik's internal event log (written against 2026.11), so
+retest after upgrades. If the event has expired or been deleted, the user is not
+prompted. Existing sessions and logins through other flows are not affected.
 
 ## Upgrading from 1.0
 
